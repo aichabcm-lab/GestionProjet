@@ -1,0 +1,64 @@
+@model GestionProjet.Models.Commentaire
+
+@{
+    ViewData["Title"] = "Modifier un commentaire";
+}
+
+<h1>Modifier un commentaire</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+
+        <form asp-action="Edit"
+              asp-route-id="@Model.Id"
+              method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"></div>
+
+            <input type="hidden" asp-for="Id" />
+
+            <div class="mb-3">
+                <label class="form-label">Tâche</label>
+
+                <p class="form-control-plaintext">
+                    @Model.WorkItem?.Titre
+                </p>
+            </div>
+
+            <div class="mb-3">
+
+                <label asp-for="Contenu"
+                       class="form-label"></label>
+
+                <textarea asp-for="Contenu"
+                          class="form-control"
+                          rows="5"></textarea>
+
+                <span asp-validation-for="Contenu"
+                      class="text-danger"></span>
+
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Modifier
+            </button>
+
+            <a asp-action="Index"
+               class="btn btn-secondary">
+                Retour
+            </a>
+
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync(
+            "_ValidationScriptsPartial");
+    }
+}

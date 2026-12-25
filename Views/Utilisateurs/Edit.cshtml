@@ -1,0 +1,77 @@
+@model GestionProjet.Models.Utilisateur
+
+@{
+    ViewData["Title"] = "Modifier un utilisateur";
+}
+
+<h1>Modifier un utilisateur</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"></div>
+
+            <input type="hidden" asp-for="Id" />
+
+            <div class="form-group mb-3">
+                <label asp-for="Nom">Nom</label>
+                <input asp-for="Nom" class="form-control" />
+                <span asp-validation-for="Nom"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Prenom">Prénom</label>
+                <input asp-for="Prenom" class="form-control" />
+                <span asp-validation-for="Prenom"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Email">Email</label>
+                <input asp-for="Email" type="email"
+                       class="form-control" />
+                <span asp-validation-for="Email"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Role">Rôle</label>
+
+                <select asp-for="Role" class="form-control">
+                    <option value="">Choisir un rôle</option>
+                    <option value="Admin">Administrateur</option>
+                    <option value="ProductOwner">Product Owner</option>
+                    <option value="ScrumMaster">Scrum Master</option>
+                    <option value="Developpeur">Développeur</option>
+                </select>
+
+                <span asp-validation-for="Role"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <input type="submit"
+                       value="Enregistrer les modifications"
+                       class="btn btn-primary" />
+
+                <a asp-action="Index" class="btn btn-secondary">
+                    Retour à la liste
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

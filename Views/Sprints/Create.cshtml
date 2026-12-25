@@ -1,0 +1,94 @@
+@model GestionProjet.Models.Sprint
+
+@{
+    ViewData["Title"] = "Ajouter un Sprint";
+}
+
+<h1>Ajouter un Sprint</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+
+        <form asp-action="Create" method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="Nom">Nom</label>
+                <input asp-for="Nom" class="form-control" />
+                <span asp-validation-for="Nom"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Objectif">Objectif</label>
+                <textarea asp-for="Objectif"
+                          class="form-control"
+                          rows="3"></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="DateDebut">Date début</label>
+                <input asp-for="DateDebut"
+                       type="date"
+                       class="form-control" />
+                <span asp-validation-for="DateDebut"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="DateFin">Date fin</label>
+                <input asp-for="DateFin"
+                       type="date"
+                       class="form-control" />
+                <span asp-validation-for="DateFin"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Statut">Statut</label>
+
+                <select asp-for="Statut" class="form-control">
+                    <option value="Planifie">Planifié</option>
+                    <option value="EnCours">En cours</option>
+                    <option value="Termine">Terminé</option>
+                    <option value="Annule">Annulé</option>
+                </select>
+
+                <span asp-validation-for="Statut"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ProjetId">Projet</label>
+
+                <select asp-for="ProjetId"
+                        asp-items="ViewBag.ProjetId"
+                        class="form-control">
+                    <option value="">Choisir un projet</option>
+                </select>
+
+                <span asp-validation-for="ProjetId"
+                      class="text-danger"></span>
+            </div>
+
+            <input type="submit"
+                   value="Enregistrer"
+                   class="btn btn-primary" />
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Retour à la liste
+            </a>
+
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

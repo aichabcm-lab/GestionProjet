@@ -1,0 +1,46 @@
+@model GestionProjet.Models.Commentaire
+
+@{
+    ViewData["Title"] = "Détails du commentaire";
+}
+
+<h1>Détails du commentaire</h1>
+
+<hr />
+
+<div class="card">
+    <div class="card-body">
+
+        <dl class="row">
+
+            <dt class="col-sm-3">Contenu</dt>
+            <dd class="col-sm-9">@Model.Contenu</dd>
+
+            <dt class="col-sm-3">Date de création</dt>
+            <dd class="col-sm-9">
+                @Model.DateCreation.ToString("dd/MM/yyyy HH:mm")
+            </dd>
+
+            <dt class="col-sm-3">Utilisateur</dt>
+            <dd class="col-sm-9">
+                @Model.Utilisateur?.Nom
+                @Model.Utilisateur?.Prenom
+            </dd>
+
+            <dt class="col-sm-3">Tâche</dt>
+            <dd class="col-sm-9">@Model.WorkItem?.Titre</dd>
+
+        </dl>
+
+        <a asp-action="Edit"
+           asp-route-id="@Model.Id"
+           class="btn btn-warning">
+            Modifier
+        </a>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Retour à la liste
+        </a>
+
+    </div>
+</div>

@@ -1,0 +1,47 @@
+@model GestionProjet.Models.UserStory
+
+@{
+    ViewData["Title"] = "Détails de la User Story";
+}
+
+<h1>Détails de la User Story</h1>
+
+<hr />
+
+<div class="card">
+    <div class="card-body">
+
+        <dl class="row">
+
+            <dt class="col-sm-3">Titre</dt>
+            <dd class="col-sm-9">@Model.Titre</dd>
+
+            <dt class="col-sm-3">Description</dt>
+            <dd class="col-sm-9">@Model.Description</dd>
+
+            <dt class="col-sm-3">Critères d'acceptation</dt>
+            <dd class="col-sm-9">@Model.CriteresAcceptation</dd>
+
+            <dt class="col-sm-3">Priorité</dt>
+            <dd class="col-sm-9">@Model.Priorite</dd>
+
+            <dt class="col-sm-3">Statut</dt>
+            <dd class="col-sm-9">@Model.Statut</dd>
+
+            <dt class="col-sm-3">Feature</dt>
+            <dd class="col-sm-9">@Model.Feature?.Titre</dd>
+
+        </dl>
+
+        <a asp-action="Edit"
+           asp-route-id="@Model.Id"
+           class="btn btn-warning">
+            Modifier
+        </a>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Retour à la liste
+        </a>
+
+    </div>
+</div>

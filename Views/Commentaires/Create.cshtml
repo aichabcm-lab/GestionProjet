@@ -1,0 +1,69 @@
+@model GestionProjet.Models.Commentaire
+
+@{
+    ViewData["Title"] = "Ajouter un commentaire";
+}
+
+<h1>Ajouter un commentaire</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+
+        <form asp-action="Create" method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"></div>
+
+            <div class="mb-3">
+                <label class="form-label">Tâche</label>
+
+                <select asp-for="WorkItemId"
+                        class="form-select"
+                        asp-items="ViewBag.WorkItemId">
+
+                    <option value="">
+                        Sélectionner une tâche
+                    </option>
+
+                </select>
+
+                <span asp-validation-for="WorkItemId"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+
+                <label asp-for="Contenu"
+                       class="form-label"></label>
+
+                <textarea asp-for="Contenu"
+                          class="form-control"
+                          rows="5"></textarea>
+
+                <span asp-validation-for="Contenu"
+                      class="text-danger"></span>
+
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Enregistrer
+            </button>
+
+            <a asp-action="Index"
+               class="btn btn-secondary">
+                Retour
+            </a>
+
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync(
+            "_ValidationScriptsPartial");
+    }
+}

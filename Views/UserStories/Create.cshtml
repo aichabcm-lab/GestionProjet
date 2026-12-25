@@ -1,0 +1,99 @@
+@model GestionProjet.Models.UserStory
+
+@{
+    ViewData["Title"] = "Ajouter une User Story";
+}
+
+<h1>Ajouter une User Story</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+
+        <form asp-action="Create" method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="Titre">Titre</label>
+                <input asp-for="Titre" class="form-control" />
+                <span asp-validation-for="Titre"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description">Description</label>
+                <textarea asp-for="Description"
+                          class="form-control"
+                          rows="3"></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="CriteresAcceptation">
+                    Critères d'acceptation
+                </label>
+
+                <textarea asp-for="CriteresAcceptation"
+                          class="form-control"
+                          rows="3"></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Priorite">Priorité</label>
+
+                <select asp-for="Priorite" class="form-control">
+                    <option value="1">Haute</option>
+                    <option value="2">Moyenne</option>
+                    <option value="3">Basse</option>
+                </select>
+
+                <span asp-validation-for="Priorite"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Statut">Statut</label>
+
+                <select asp-for="Statut" class="form-control">
+                    <option value="Planifie">Planifié</option>
+                    <option value="EnCours">En cours</option>
+                    <option value="Termine">Terminé</option>
+                    <option value="Annule">Annulé</option>
+                </select>
+
+                <span asp-validation-for="Statut"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="FeatureId">Feature</label>
+
+                <select asp-for="FeatureId"
+                        class="form-control"
+                        asp-items="ViewBag.FeatureId">
+                    <option value="">Choisir une Feature</option>
+                </select>
+
+                <span asp-validation-for="FeatureId"
+                      class="text-danger"></span>
+            </div>
+
+            <input type="submit"
+                   value="Enregistrer"
+                   class="btn btn-primary" />
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Retour à la liste
+            </a>
+
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

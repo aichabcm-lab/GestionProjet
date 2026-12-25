@@ -1,0 +1,126 @@
+@model GestionProjet.Models.WorkItem
+
+@{
+    ViewData["Title"] = "Ajouter une tâche";
+}
+
+<h1>Ajouter une tâche</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+
+        <form asp-action="Create" method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="Titre">Titre</label>
+                <input asp-for="Titre" class="form-control" />
+                <span asp-validation-for="Titre"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description">Description</label>
+                <textarea asp-for="Description"
+                          class="form-control"
+                          rows="3"></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Type">Type</label>
+
+                <select asp-for="Type" class="form-control">
+                    <option value="Tache">Tâche</option>
+                    <option value="Bug">Bug</option>
+                    <option value="Amelioration">Amélioration</option>
+                </select>
+
+                <span asp-validation-for="Type"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Statut">Statut</label>
+
+                <select asp-for="Statut" class="form-control">
+                    <option value="Planifie">Planifié</option>
+                    <option value="EnCours">En cours</option>
+                    <option value="Termine">Terminé</option>
+                    <option value="Annule">Annulé</option>
+                </select>
+
+                <span asp-validation-for="Statut"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="DateEcheance">Date échéance</label>
+
+                <input asp-for="DateEcheance"
+                       type="date"
+                       class="form-control" />
+
+                <span asp-validation-for="DateEcheance"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="UserStoryId">User Story</label>
+
+                <select asp-for="UserStoryId"
+                        asp-items="ViewBag.UserStoryId"
+                        class="form-control">
+                    <option value="">Choisir une User Story</option>
+                </select>
+
+                <span asp-validation-for="UserStoryId"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="SprintId">Sprint</label>
+
+                <select asp-for="SprintId"
+                        asp-items="ViewBag.SprintId"
+                        class="form-control">
+                    <option value="">Choisir un Sprint</option>
+                </select>
+
+                <span asp-validation-for="SprintId"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ProjetId">Projet</label>
+
+                <select asp-for="ProjetId"
+                        asp-items="ViewBag.ProjetId"
+                        class="form-control">
+                    <option value="">Aucun projet</option>
+                </select>
+
+                <span asp-validation-for="ProjetId"
+                      class="text-danger"></span>
+            </div>
+
+            <input type="submit"
+                   value="Enregistrer"
+                   class="btn btn-primary" />
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Retour à la liste
+            </a>
+
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

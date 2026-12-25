@@ -1,0 +1,667 @@
+@model IEnumerable<GestionProjet.Models.Projet>
+
+@{
+    ViewData["Title"] = "Gestion des projets";
+
+    bool peutGerer = User.IsInRole("Admin") ||
+                     User.IsInRole("ProductOwner");
+
+    string recherche = ViewBag.Recherche ?? "";
+    string statut = ViewBag.Statut ?? "";
+    string tri = ViewBag.Tri ?? "";
+
+    int pageActuelle = ViewBag.Page ?? 1;
+    int nbPages = ViewBag.NbPages ?? 1;
+    int total = ViewBag.Total ?? 0;
+}
+
+
+<!-- TITRE DE LA PAGE -->
+
+<div class="d-flex flex-wrap justify-content-between
+    align-items-center mb-4">
+
+    <div>
+
+        <h1 class="page-title">
+
+            <i class="bi bi-folder2-open me-2"></i>
+
+            Mes projets
+
+        </h1>
+
+        <p class="page-subtitle">
+
+            Recherchez, organisez et suivez vos projets.
+
+        </p>
+
+    </div>
+
+    @if (peutGerer)
+    {
+        <a asp-action="Create"
+           class="btn btn-primary">
+
+            <i class="bi bi-plus-circle me-2"></i>
+
+            Nouveau projet
+
+        </a>
+    }
+
+</div>
+
+
+<!-- RECHERCHE ET FILTRAGE -->
+
+<section class="dashboard-panel mb-4">
+
+    <h2 class="mb-3">
+
+        <i class="bi bi-search me-2"></i>
+
+        Rechercher un projet
+
+    </h2>
+
+    <form asp-action="Index" method="get">
+
+        <div class="row g-3 align-items-end">
+
+
+            <!-- RECHERCHE -->
+
+            <div class="col-lg-4">
+
+                <label for="recherche" class="form-label">
+
+                    Rechercher
+
+                </label>
+
+                <input type="text"
+                       id="recherche"
+                       name="recherche"
+                       value="@recherche"
+                       class="form-control"
+                       placeholder="Nom ou description..." />
+
+            </div>
+
+
+            <!-- FILTRE PAR STATUT -->
+
+            <div class="col-lg-3">
+
+                <label for="statut" class="form-label">
+
+                    Statut
+
+                </label>
+
+                <select id="statut"
+                        name="statut"
+                        class="form-select">
+
+                    <option value="">
+                        Tous les statuts
+                    </option>
+
+                    <option value="Planifie"
+                            selected="@(statut == "Planifie")">
+                        Planifié
+                    </option>
+
+                    <option value="EnCours"
+                            selected="@(statut == "EnCours")">
+                        En cours
+                    </option>
+
+                    <option value="Termine"
+                            selected="@(statut == "Termine")">
+                        Terminé
+                    </option>
+
+                    <option value="Annule"
+                            selected="@(statut == "Annule")">
+                        Annulé
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- TRI -->
+
+            <div class="col-lg-3">
+
+                <label for="tri" class="form-label">
+
+                    Trier par
+
+                </label>
+
+                <select id="tri"
+                        name="tri"
+                        class="form-select">
+
+                    <option value="nom"
+                            selected="@(tri == "" || tri == "nom")">
+                        Nom A-Z
+                    </option>
+
+                    <option value="nom_desc"
+                            selected="@(tri == "nom_desc")">
+                        Nom Z-A
+                    </option>
+
+                    <option value="date"
+                            selected="@(tri == "date")">
+                        Date de début croissante
+                    </option>
+
+                    <option value="date_desc"
+                            selected="@(tri == "date_desc")">
+                        Date de début décroissante
+                    </option>
+
+                    <option value="fin"
+                            selected="@(tri == "fin")">
+                        Date de fin croissante
+                    </option>
+
+                    <option value="fin_desc"
+                            selected="@(tri == "fin_desc")">
+                        Date de fin décroissante
+                    </option>
+
+                    <option value="statut"
+                            selected="@(tri == "statut")">
+                        Statut
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- BOUTON FILTRER -->
+
+            <div class="col-lg-2">
+
+                <button type="submit"
+                        class="btn btn-primary w-100">
+
+                    <i class="bi bi-funnel me-1"></i>
+
+                    Filtrer
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- RÉINITIALISATION -->
+
+        <div class="mt-3">
+
+            <a asp-action="Index"
+               class="btn btn-secondary btn-sm">
+
+                <i class="bi bi-arrow-counterclockwise me-1"></i>
+
+                Réinitialiser
+
+            </a>
+
+        </div>
+
+    </form>
+
+</section>
+
+
+<!-- LISTE DES PROJETS -->
+
+<section class="dashboard-panel">
+
+    <div class="d-flex justify-content-between
+        align-items-center mb-3">
+
+        <h2>
+
+            <i class="bi bi-list-task me-2"></i>
+
+            Liste des projets
+
+        </h2>
+
+        <span class="badge pastel-lavender"
+              style="color: #493B32; padding: 10px;">
+
+            @total projet(s)
+
+        </span>
+
+    </div>
+
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+            <thead>
+
+                <tr>
+
+                    <!-- TRI PAR NOM -->
+
+                    <th>
+
+                        <a asp-action="Index"
+                           asp-route-recherche="@recherche"
+                           asp-route-statut="@statut"
+                           asp-route-tri="@(tri == "nom_desc" ? "nom" : "nom_desc")"
+                           asp-route-page="1">
+
+                            Nom
+
+                            <i class="bi bi-arrow-down-up"></i>
+
+                        </a>
+
+                    </th>
+
+                    <th>Description</th>
+
+
+                    <!-- TRI PAR DATE DE DÉBUT -->
+
+                    <th>
+
+                        <a asp-action="Index"
+                           asp-route-recherche="@recherche"
+                           asp-route-statut="@statut"
+                           asp-route-tri="@(tri == "date" ? "date_desc" : "date")"
+                           asp-route-page="1">
+
+                            Date de début
+
+                            <i class="bi bi-arrow-down-up"></i>
+
+                        </a>
+
+                    </th>
+
+
+                    <!-- TRI PAR DATE DE FIN -->
+
+                    <th>
+
+                        <a asp-action="Index"
+                           asp-route-recherche="@recherche"
+                           asp-route-statut="@statut"
+                           asp-route-tri="@(tri == "fin" ? "fin_desc" : "fin")"
+                           asp-route-page="1">
+
+                            Date de fin
+
+                            <i class="bi bi-arrow-down-up"></i>
+
+                        </a>
+
+                    </th>
+
+                    <th>Statut</th>
+
+                    <th>Actions</th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                @foreach (var item in Model)
+                {
+                    <tr>
+
+                        <td>
+
+                            <i class="bi bi-folder2 me-2"
+                               style="color: #A58CB6;">
+                            </i>
+
+                            <strong>@item.Nom</strong>
+
+                        </td>
+
+                        <td>@item.Description</td>
+
+                        <td>
+
+                            @item.DateDebut.ToString("dd/MM/yyyy")
+
+                        </td>
+
+                        <td>
+
+                            @item.DateFin.ToString("dd/MM/yyyy")
+
+                        </td>
+
+
+                        <!-- COULEUR SELON LE STATUT -->
+
+                        <td>
+
+                            @switch (item.Statut)
+                            {
+                                case "Planifie":
+
+                                    <span class="badge pastel-yellow"
+                                          style="color: #493B32;">
+                                        Planifié
+                                    </span>
+
+                                    break;
+
+                                case "EnCours":
+
+                                    <span class="badge pastel-lavender"
+                                          style="color: #493B32;">
+                                        En cours
+                                    </span>
+
+                                    break;
+
+                                case "Termine":
+
+                                    <span class="badge pastel-green"
+                                          style="color: #493B32;">
+                                        Terminé
+                                    </span>
+
+                                    break;
+
+                                case "Annule":
+
+                                    <span class="badge pastel-pink"
+                                          style="color: #493B32;">
+                                        Annulé
+                                    </span>
+
+                                    break;
+
+                                default:
+
+                                    <span class="badge bg-secondary">
+                                        @item.Statut
+                                    </span>
+
+                                    break;
+                            }
+
+                        </td>
+
+
+                        <!-- ACTIONS -->
+
+                        <td>
+
+                            <div class="d-flex flex-wrap gap-2">
+
+                                <a asp-action="Details"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-info btn-sm">
+
+                                    <i class="bi bi-eye"></i>
+
+                                    Détails
+
+                                </a>
+
+                                @if (peutGerer)
+                                {
+                                    <a asp-action="Edit"
+                                       asp-route-id="@item.Id"
+                                       class="btn btn-warning btn-sm">
+
+                                        <i class="bi bi-pencil"></i>
+
+                                        Modifier
+
+                                    </a>
+
+                                    <a asp-action="Delete"
+                                       asp-route-id="@item.Id"
+                                       class="btn btn-danger btn-sm">
+
+                                        <i class="bi bi-trash"></i>
+
+                                        Supprimer
+
+                                    </a>
+                                }
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+                }
+
+
+                <!-- AUCUN RÉSULTAT -->
+                @if (!Model.Any())
+                {
+                    <tr>
+
+                        <td colspan="6"
+                            class="text-center py-5">
+
+                            <i class="bi bi-folder2-open"
+                               style="font-size: 45px;
+                                color: #CBB7D9;">
+                            </i>
+
+                            <p class="mt-3 mb-0">
+
+                                Aucun projet trouvé.
+
+                            </p>
+
+                            <a asp-action="Index"
+                               class="btn btn-secondary btn-sm mt-3">
+
+                                Réinitialiser les filtres
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- PAGINATION -->
+
+    <div class="d-flex flex-wrap justify-content-between
+        align-items-center mt-4">
+
+        <p class="text-muted">
+
+            @total projet(s) trouvé(s) —
+            Page @pageActuelle sur @nbPages
+
+        </p>
+
+        @if (nbPages > 1)
+        {
+            <nav aria-label="Pagination des projets">
+
+                <ul class="pagination flex-wrap">
+
+
+                    <!-- PAGE PRÉCÉDENTE -->
+
+                    <li class="page-item @(pageActuelle == 1 ? "disabled" : "")">
+
+                        @if (pageActuelle > 1)
+                        {
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-page="@(pageActuelle - 1)"
+                               asp-route-recherche="@recherche"
+                               asp-route-statut="@statut"
+                               asp-route-tri="@tri">
+
+                                <i class="bi bi-chevron-left"></i>
+
+                                Précédent
+
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="page-link">
+
+                                Précédent
+
+                            </span>
+                        }
+
+                    </li>
+
+
+                    <!-- NUMÉROS DES PAGES -->
+                    @for (int i = 1; i <= nbPages; i++)
+                    {
+                        <li class="page-item @(i == pageActuelle ? "active" : "")">
+
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-page="@i"
+                               asp-route-recherche="@recherche"
+                               asp-route-statut="@statut"
+                               asp-route-tri="@tri"
+                               aria-current="@(i == pageActuelle ? "page" : null)">
+
+                                @i
+
+                            </a>
+
+                        </li>
+                    }
+
+
+                    <!-- PAGE SUIVANTE -->
+
+                    <li class="page-item @(pageActuelle == nbPages ? "disabled" : "")">
+
+                        @if (pageActuelle < nbPages)
+                        {
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-page="@(pageActuelle + 1)"
+                               asp-route-recherche="@recherche"
+                               asp-route-statut="@statut"
+                               asp-route-tri="@tri">
+
+                                Suivant
+
+                                <i class="bi bi-chevron-right"></i>
+
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="page-link">
+
+                                Suivant
+
+                            </span>
+                        }
+
+                    </li>
+
+                </ul>
+
+            </nav>
+        }
+
+    </div>
+
+</section>
+
+
+<!-- DÉCORATION -->
+
+<div class="text-center mt-4">
+
+    <i class="bi bi-flower1"
+       style="font-size: 30px; color: #A5B49A;">
+    </i>
+
+    <p style="font-family: 'Caveat', cursive;
+        font-size: 25px;
+        color: #8A7C70;">
+
+        Un projet bien organisé est un projet qui avance.
+
+    </p>
+
+</div>
+
+
+<!-- STYLE PASTEL DE LA PAGINATION -->
+
+<style>
+
+    .pagination .page-link {
+        color: #493B32;
+        background: #FFFCF8;
+        border-color: #DDD0C0;
+        margin: 2px;
+        border-radius: 8px;
+    }
+
+    .pagination .page-item.active .page-link {
+        background: #CBB7D9;
+        border-color: #CBB7D9;
+        color: #493B32;
+        font-weight: bold;
+    }
+
+    .pagination .page-link:hover {
+        background: #E8DCCB;
+        color: #493B32;
+    }
+
+    .pagination .page-item.disabled .page-link {
+        background: #F0E5D7;
+        color: #8A7C70;
+    }
+
+    table th a {
+        color: #493B32;
+        text-decoration: none;
+    }
+
+    table th a:hover {
+        color: #9477A8;
+    }
+
+</style>

@@ -1,0 +1,495 @@
+﻿@{
+    var estConnecte = User.Identity?.IsAuthenticated == true;
+
+    var estAdmin = User.IsInRole("Admin");
+    var estProductOwner = User.IsInRole("ProductOwner");
+    var estScrumMaster = User.IsInRole("ScrumMaster");
+    var estDeveloppeur = User.IsInRole("Developpeur");
+
+    var role = "";
+    var imageRole = "developpeur.png";
+
+    if (estAdmin)
+    {
+        role = "Administrateur";
+        imageRole = "admin.png";
+    }
+    else if (estProductOwner)
+    {
+        role = "Product Owner";
+        imageRole = "product-owner.png";
+    }
+    else if (estScrumMaster)
+    {
+        role = "Scrum Master";
+        imageRole = "scrum-master.jpeg";
+    }
+    else if (estDeveloppeur)
+    {
+        role = "Développeur";
+        imageRole = "developpeur.png";
+    }
+
+    var controllerActuel =
+        ViewContext.RouteData.Values["controller"]?.ToString();
+}
+
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - GestionProjet</title>
+
+
+    <!-- BOOTSTRAP -->
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+
+    <!-- ICÔNES -->
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+
+    <!-- POLICES -->
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com" />
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin />
+
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet" />
+
+
+    <!-- DESIGN PASTEL -->
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+
+</head>
+
+<body>
+
+    @if (estConnecte)
+    {
+        <div class="app-container">
+
+
+            <!-- MENU LATÉRAL -->
+
+            <aside class="sidebar" id="sidebar">
+
+
+                <!-- LOGO -->
+
+                <a class="sidebar-brand"
+                   asp-controller="Home"
+                   asp-action="Index">
+
+                    <div class="brand-icon">
+
+                        <i class="bi bi-journal-bookmark"></i>
+
+                    </div>
+
+                    <div>
+
+                        <h2>Gestion de Projet</h2>
+
+                        <span>Agile Workspace</span>
+
+                    </div>
+
+                </a>
+
+
+                <!-- PROFIL UTILISATEUR -->
+
+                <div class="sidebar-profile">
+
+                    <img src="@Url.Content("~/images/" + imageRole)"
+                         asp-append-version="true"
+                         class="profile-avatar"
+                         alt="@role" />
+
+                    <div class="profile-info">
+
+                        <h6>@User.Identity?.Name</h6>
+
+                        <span>@role</span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="sidebar-label">
+
+                    ESPACE DE TRAVAIL
+
+                </div>
+
+
+                <!-- NAVIGATION -->
+
+                <nav class="sidebar-menu">
+
+
+                    <!-- TABLEAU DE BORD POUR TOUS -->
+
+                    <a class="menu-link @(controllerActuel == "Home" ? "active" : "")"
+                       asp-controller="Home"
+                       asp-action="Index">
+
+                        <i class="bi bi-grid-1x2"></i>
+
+                        <span>Tableau de bord</span>
+
+                    </a>
+
+
+                    <!-- PROJETS -->
+
+                    <a class="menu-link @(controllerActuel == "Projets" ? "active" : "")"
+                       asp-controller="Projets"
+                       asp-action="Index">
+
+                        <i class="bi bi-folder2-open"></i>
+
+                        <span>Projets</span>
+
+                    </a>
+
+
+                    <!-- ADMIN ET PRODUCT OWNER -->
+
+                    @if (estAdmin || estProductOwner)
+                    {
+                        <a class="menu-link @(controllerActuel == "Epics" ? "active" : "")"
+                           asp-controller="Epics"
+                           asp-action="Index">
+
+                            <i class="bi bi-layers"></i>
+
+                            <span>Epics</span>
+
+                        </a>
+
+
+                        <a class="menu-link @(controllerActuel == "Features" ? "active" : "")"
+                           asp-controller="Features"
+                           asp-action="Index">
+
+                            <i class="bi bi-puzzle"></i>
+
+                            <span>Features</span>
+
+                        </a>
+
+
+                        <a class="menu-link @(controllerActuel == "UserStories" ? "active" : "")"
+                           asp-controller="UserStories"
+                           asp-action="Index">
+
+                            <i class="bi bi-book"></i>
+
+                            <span>User Stories</span>
+
+                        </a>
+                    }
+
+
+                    <!-- ADMIN, SCRUM MASTER ET DÉVELOPPEUR -->
+
+                    @if (estAdmin || estScrumMaster || estDeveloppeur)
+                    {
+                        <a class="menu-link @(controllerActuel == "WorkItems" ? "active" : "")"
+                           asp-controller="WorkItems"
+                           asp-action="Index">
+
+                            <i class="bi bi-check2-square"></i>
+
+                            <span>Tâches</span>
+
+                        </a>
+                    }
+
+
+                    <!-- ADMIN ET SCRUM MASTER -->
+
+                    @if (estAdmin || estScrumMaster)
+                    {
+                        <a class="menu-link @(controllerActuel == "Sprints" ? "active" : "")"
+                           asp-controller="Sprints"
+                           asp-action="Index">
+
+                            <i class="bi bi-calendar-week"></i>
+
+                            <span>Sprints</span>
+
+                        </a>
+
+
+                        <a class="menu-link @(controllerActuel == "MembreProjets" ? "active" : "")"
+                           asp-controller="MembreProjets"
+                           asp-action="Index">
+
+                            <i class="bi bi-people"></i>
+
+                            <span>Membres de projet</span>
+
+                        </a>
+                    }
+
+
+                    <!-- COMMENTAIRES POUR TOUS -->
+
+                    <a class="menu-link @(controllerActuel == "Commentaires" ? "active" : "")"
+                       asp-controller="Commentaires"
+                       asp-action="Index">
+
+                        <i class="bi bi-chat-left-text"></i>
+
+                        <span>Commentaires</span>
+
+                    </a>
+
+
+                    <!-- ADMINISTRATION -->
+
+                    @if (estAdmin)
+                    {
+                        <div class="sidebar-label">
+
+                            ADMINISTRATION
+
+                        </div>
+
+
+                        <!-- UTILISATEURS -->
+
+                        <a class="menu-link @(controllerActuel == "Utilisateurs" ? "active" : "")"
+                           asp-controller="Utilisateurs"
+                           asp-action="Index">
+
+                            <i class="bi bi-person-gear"></i>
+
+                            <span>Utilisateurs</span>
+
+                        </a>
+
+
+                        <!-- NOUVEAU : STATISTIQUES TD6 -->
+
+                        <a class="menu-link @(controllerActuel == "Statistiques" ? "active" : "")"
+                           asp-controller="Statistiques"
+                           asp-action="Index">
+
+                            <i class="bi bi-bar-chart-line"></i>
+
+                            <span>Statistiques</span>
+
+                        </a>
+                    }
+
+                </nav>
+
+
+                <!-- DÉCORATION -->
+
+                <div class="sidebar-decoration">
+
+                    <i class="bi bi-flower1"></i>
+
+                    <p>
+
+                        Organise, collabore et réussis !
+
+                    </p>
+
+                </div>
+
+
+                <!-- DÉCONNEXION -->
+
+                <form asp-controller="Account"
+                      asp-action="Logout"
+                      method="post"
+                      class="logout-form">
+
+                    <button type="submit"
+                            class="logout-button">
+
+                        <i class="bi bi-box-arrow-left"></i>
+
+                        <span>Déconnexion</span>
+
+                    </button>
+
+                </form>
+
+            </aside>
+
+
+            <!-- CONTENU PRINCIPAL -->
+
+            <div class="main-wrapper">
+
+
+                <!-- BARRE SUPÉRIEURE -->
+
+                <header class="topbar">
+
+                    <div class="topbar-left">
+
+                        <button class="sidebar-toggle"
+                                id="sidebarToggle"
+                                type="button"
+                                aria-label="Afficher ou masquer le menu"
+                                aria-controls="sidebar"
+                                aria-expanded="true">
+
+                            <i class="bi bi-list"></i>
+
+                        </button>
+
+                        <h1>@ViewData["Title"]</h1>
+
+                    </div>
+
+
+                    <div class="topbar-right">
+
+
+                        <!-- DATE -->
+
+                        <div class="topbar-date">
+
+                            <i class="bi bi-calendar3"></i>
+
+                            @DateTime.Now.ToString(
+                                "dd MMMM yyyy",
+                                new System.Globalization.CultureInfo("fr-FR"))
+
+                        </div>
+
+
+                        <!-- PROFIL -->
+
+                        <div class="topbar-profile">
+
+                            <img src="@Url.Content("~/images/" + imageRole)"
+                                 asp-append-version="true"
+                                 alt="@role" />
+
+                            <div>
+
+                                <strong>@User.Identity?.Name</strong>
+
+                                <small>@role</small>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </header>
+
+
+                <!-- AFFICHAGE DES PAGES -->
+
+                <main role="main" class="main-content">
+
+                    @RenderBody()
+
+                </main>
+
+
+                <!-- PIED DE PAGE -->
+
+                <footer class="app-footer">
+
+                    <span>
+
+                        &copy; @DateTime.Now.Year - GestionProjet
+
+                    </span>
+
+                    <span>
+
+                        <i class="bi bi-heart"></i>
+
+                        Agile Workspace
+
+                    </span>
+
+                </footer>
+
+            </div>
+
+        </div>
+    }
+    else
+    {
+        <main class="public-content">
+
+            @RenderBody()
+
+        </main>
+    }
+
+
+    <!-- SCRIPTS -->
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="~/js/site.js"
+            asp-append-version="true"></script>
+
+
+    <!-- OUVERTURE ET FERMETURE DU MENU -->
+
+    <script>
+
+        const sidebarToggle =
+            document.getElementById("sidebarToggle");
+
+        if (sidebarToggle) {
+
+            sidebarToggle.addEventListener("click", function () {
+
+                const collapsed = document.body.classList.toggle(
+                    "sidebar-collapsed"
+                );
+
+                sidebarToggle.setAttribute(
+                    "aria-expanded",
+                    String(!collapsed)
+                );
+
+            });
+
+        }
+
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+
+</html>

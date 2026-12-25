@@ -1,0 +1,51 @@
+@model GestionProjet.Models.MembreProjet
+
+@{
+    ViewData["Title"] = "Détails du membre";
+}
+
+<h1>Détails du membre du projet</h1>
+
+<hr />
+
+<div class="card">
+    <div class="card-body">
+
+        <dl class="row">
+
+            <dt class="col-sm-3">Utilisateur</dt>
+            <dd class="col-sm-9">
+                @Model.Utilisateur?.Nom
+                @Model.Utilisateur?.Prenom
+            </dd>
+
+            <dt class="col-sm-3">Projet</dt>
+            <dd class="col-sm-9">
+                @Model.Projet?.Nom
+            </dd>
+
+            <dt class="col-sm-3">Rôle dans le projet</dt>
+            <dd class="col-sm-9">
+                @Model.RoleDansProjet
+            </dd>
+
+            <dt class="col-sm-3">Date d'ajout</dt>
+            <dd class="col-sm-9">
+                @Model.DateAjout.ToString("dd/MM/yyyy")
+            </dd>
+
+        </dl>
+
+        <a asp-action="Edit"
+           asp-route-id="@Model.Id"
+           class="btn btn-warning">
+            Modifier
+        </a>
+
+        <a asp-action="Index"
+           class="btn btn-secondary">
+            Retour à la liste
+        </a>
+
+    </div>
+</div>

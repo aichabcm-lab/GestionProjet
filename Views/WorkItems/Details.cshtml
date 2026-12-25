@@ -1,0 +1,55 @@
+@model GestionProjet.Models.WorkItem
+
+@{
+    ViewData["Title"] = "Détails de la tâche";
+}
+
+<h1>Détails de la tâche</h1>
+
+<hr />
+
+<div class="card">
+    <div class="card-body">
+
+        <dl class="row">
+
+            <dt class="col-sm-3">Titre</dt>
+            <dd class="col-sm-9">@Model.Titre</dd>
+
+            <dt class="col-sm-3">Description</dt>
+            <dd class="col-sm-9">@Model.Description</dd>
+
+            <dt class="col-sm-3">Type</dt>
+            <dd class="col-sm-9">@Model.Type</dd>
+
+            <dt class="col-sm-3">Statut</dt>
+            <dd class="col-sm-9">@Model.Statut</dd>
+
+            <dt class="col-sm-3">Date échéance</dt>
+            <dd class="col-sm-9">
+                @(Model.DateEcheance?.ToString("dd/MM/yyyy"))
+            </dd>
+
+            <dt class="col-sm-3">User Story</dt>
+            <dd class="col-sm-9">@Model.UserStory?.Titre</dd>
+
+            <dt class="col-sm-3">Sprint</dt>
+            <dd class="col-sm-9">@Model.SprintId</dd>
+
+            <dt class="col-sm-3">Projet</dt>
+            <dd class="col-sm-9">@Model.Projet?.Nom</dd>
+
+        </dl>
+
+        <a asp-action="Edit"
+           asp-route-id="@Model.Id"
+           class="btn btn-warning">
+            Modifier
+        </a>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Retour à la liste
+        </a>
+
+    </div>
+</div>

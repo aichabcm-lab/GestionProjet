@@ -1,0 +1,62 @@
+@model GestionProjet.Models.MembreProjet
+
+@{
+    ViewData["Title"] = "Supprimer un membre";
+}
+
+<h1>Supprimer un membre du projet</h1>
+
+<hr />
+
+<div class="alert alert-warning">
+    Voulez-vous vraiment retirer ce membre du projet ?
+</div>
+
+<div asp-validation-summary="ModelOnly"
+     class="text-danger"></div>
+
+<div class="card">
+    <div class="card-body">
+
+        <dl class="row">
+
+            <dt class="col-sm-3">Utilisateur</dt>
+            <dd class="col-sm-9">
+                @Model.Utilisateur?.Nom
+                @Model.Utilisateur?.Prenom
+            </dd>
+
+            <dt class="col-sm-3">Projet</dt>
+            <dd class="col-sm-9">
+                @Model.Projet?.Nom
+            </dd>
+
+            <dt class="col-sm-3">Rôle dans le projet</dt>
+            <dd class="col-sm-9">
+                @Model.RoleDansProjet
+            </dd>
+
+            <dt class="col-sm-3">Date d'ajout</dt>
+            <dd class="col-sm-9">
+                @Model.DateAjout.ToString("dd/MM/yyyy")
+            </dd>
+
+        </dl>
+
+        <form asp-action="Delete" method="post">
+
+            <input type="hidden" asp-for="Id" />
+
+            <input type="submit"
+                   value="Supprimer"
+                   class="btn btn-danger" />
+
+            <a asp-action="Index"
+               class="btn btn-secondary">
+                Annuler
+            </a>
+
+        </form>
+
+    </div>
+</div>

@@ -1,0 +1,60 @@
+@model GestionProjet.Models.Projet
+
+@{
+    ViewData["Title"] = "Supprimer un projet";
+}
+
+<h1>Supprimer un projet</h1>
+
+<div class="alert alert-danger">
+    Êtes-vous sûr de vouloir supprimer ce projet ?
+</div>
+
+<div class="card">
+    <div class="card-body">
+
+        <dl class="row">
+
+            <dt class="col-sm-3">Nom du projet</dt>
+            <dd class="col-sm-9">
+                @Model.Nom
+            </dd>
+
+            <dt class="col-sm-3">Description</dt>
+            <dd class="col-sm-9">
+                @Model.Description
+            </dd>
+
+            <dt class="col-sm-3">Date de début</dt>
+            <dd class="col-sm-9">
+                @Model.DateDebut.ToString("dd/MM/yyyy")
+            </dd>
+
+            <dt class="col-sm-3">Date de fin</dt>
+            <dd class="col-sm-9">
+                @Model.DateFin.ToString("dd/MM/yyyy")
+            </dd>
+
+            <dt class="col-sm-3">Statut</dt>
+            <dd class="col-sm-9">
+                @Model.Statut
+            </dd>
+
+        </dl>
+
+        <form asp-action="Delete" method="post">
+
+            <input type="hidden" asp-for="Id" />
+
+            <input type="submit"
+                   value="Confirmer la suppression"
+                   class="btn btn-danger" />
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Annuler
+            </a>
+
+        </form>
+
+    </div>
+</div>

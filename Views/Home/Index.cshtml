@@ -1,0 +1,702 @@
+﻿@model GestionProjet.Models.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Tableau de bord";
+
+    bool estAdmin = User.IsInRole("Admin");
+    bool estProductOwner = User.IsInRole("ProductOwner");
+    bool estScrumMaster = User.IsInRole("ScrumMaster");
+    bool estDeveloppeur = User.IsInRole("Developpeur");
+
+    string role = ViewBag.Role ?? "";
+    string imageRole = ViewBag.ImageRole ?? "developpeur.png";
+    string message = ViewBag.Message ?? "";
+    string pagePrincipale = ViewBag.PagePrincipale ?? "Projets";
+
+    string texteBouton = estScrumMaster
+        ? "Voir les sprints"
+        : estDeveloppeur
+            ? "Voir les tâches"
+            : "Voir les projets";
+
+    var total = Model.TotalProjets;
+    var termines = Model.ProjetsTermines;
+    var enCours = Model.ProjetsEnCours;
+    var autres = Math.Max(0, total - termines - enCours);
+
+    var pourcentageTermines = total > 0
+        ? (int)Math.Round(termines * 100.0 / total)
+        : 0;
+
+    var pourcentageEnCours = total > 0
+        ? (int)Math.Round(enCours * 100.0 / total)
+        : 0;
+
+    var pourcentageAutres = total > 0
+        ? (int)Math.Round(autres * 100.0 / total)
+        : 0;
+
+    var statistiques = new[]
+    {
+        new {
+            Nom = "Projets",
+            Total = Model.TotalProjets,
+            Page = "Projets",
+            Icone = "bi-folder2-open",
+            Couleur = "pastel-lavender",
+            Visible = true
+        },
+
+        new {
+            Nom = "Utilisateurs",
+            Total = Model.TotalUtilisateurs,
+            Page = "Utilisateurs",
+            Icone = "bi-person-gear",
+            Couleur = "pastel-pink",
+            Visible = estAdmin
+        },
+
+        new {
+            Nom = "Membres",
+            Total = Model.TotalMembres,
+            Page = "MembreProjets",
+            Icone = "bi-people",
+            Couleur = "pastel-green",
+            Visible = estAdmin || estScrumMaster
+        },
+
+        new {
+            Nom = "Epics",
+            Total = Model.TotalEpics,
+            Page = "Epics",
+            Icone = "bi-layers",
+            Couleur = "pastel-yellow",
+            Visible = estAdmin || estProductOwner
+        },
+
+        new {
+            Nom = "Features",
+            Total = Model.TotalFeatures,
+            Page = "Features",
+            Icone = "bi-puzzle",
+            Couleur = "pastel-green",
+            Visible = estAdmin || estProductOwner
+        },
+
+        new {
+            Nom = "User Stories",
+            Total = Model.TotalUserStories,
+            Page = "UserStories",
+            Icone = "bi-book",
+            Couleur = "pastel-lavender",
+            Visible = estAdmin || estProductOwner
+        },
+
+        new {
+            Nom = "Tâches",
+            Total = Model.TotalWorkItems,
+            Page = "WorkItems",
+            Icone = "bi-check2-square",
+            Couleur = "pastel-yellow",
+            Visible = estAdmin || estScrumMaster || estDeveloppeur
+        },
+
+        new {
+            Nom = "Sprints",
+            Total = Model.TotalSprints,
+            Page = "Sprints",
+            Icone = "bi-calendar-week",
+            Couleur = "pastel-pink",
+            Visible = estAdmin || estScrumMaster
+        },
+
+        new {
+            Nom = "Commentaires",
+            Total = Model.TotalCommentaires,
+            Page = "Commentaires",
+            Icone = "bi-chat-left-text",
+            Couleur = "pastel-green",
+            Visible = true
+        }
+    };
+
+    var suiviProjets = new[]
+    {
+        new {
+            Nom = "Projets terminés",
+            Pourcentage = pourcentageTermines,
+            Couleur = "#A5B49A"
+        },
+
+        new {
+            Nom = "Projets en cours",
+            Pourcentage = pourcentageEnCours,
+            Couleur = "#CBB7D9"
+        },
+
+        new {
+            Nom = "Autres projets",
+            Pourcentage = pourcentageAutres,
+            Couleur = "#DFC18B"
+        }
+    };
+}
+
+
+<!-- BANNIÈRE PERSONNALISÉE -->
+
+<section class="welcome-banner">
+
+    <div class="welcome-text">
+
+        <span class="badge pastel-lavender"
+              style="color: var(--brown);">
+
+            <i class="bi bi-stars"></i>
+
+            Espace @role
+
+        </span>
+
+        <h1 class="mt-3">
+
+            Bienvenue, @User.Identity?.Name !
+
+        </h1>
+
+        <p>
+            Chaque petit progrès compte.
+        </p>
+
+        <p>
+            @message
+        </p>
+
+        <a asp-controller="@pagePrincipale"
+           asp-action="Index"
+           class="btn btn-primary mt-2">
+
+            <i class="bi bi-arrow-right-circle me-2"></i>
+
+            @texteBouton
+
+        </a>
+
+        <div class="mt-4"
+             style="color: #819773;
+            font-family: 'Caveat', cursive;
+            font-size: 24px;">
+
+            <i class="bi bi-flower1"></i>
+
+            Planifier. Collaborer. Réussir.
+
+        </div>
+
+    </div>
+
+    <!-- IMAGE AUTOMATIQUE SELON LE RÔLE -->
+
+    <img src="@Url.Content("~/images/" + imageRole)"
+         asp-append-version="true"
+         alt="Illustration @role"
+         class="welcome-image" />
+
+</section>
+
+
+<!-- TITRE DES STATISTIQUES -->
+
+<div class="d-flex justify-content-between
+    align-items-center mb-3">
+
+    <div>
+
+        <h2 class="page-title mb-1">
+
+            Mon espace en chiffres
+
+        </h2>
+
+        <p class="page-subtitle">
+
+            Vue générale de votre espace de travail.
+
+        </p>
+
+    </div>
+
+    <i class="bi bi-flower1"
+       style="font-size: 32px; color: #A5B49A;">
+    </i>
+
+</div>
+
+
+<!-- CARTES SELON LE RÔLE -->
+
+<div class="row g-3 mb-4">
+
+    @foreach (var item in statistiques)
+    {
+        if (item.Visible)
+        {
+            <div class="col-12 col-sm-6 col-xl-4">
+
+                <a asp-controller="@item.Page"
+                   asp-action="Index"
+                   class="d-block h-100">
+
+                    <div class="stat-card @item.Couleur h-100">
+
+                        <div class="d-flex
+                            justify-content-between
+                            align-items-center">
+
+                            <div class="stat-icon">
+
+                                <i class="bi @item.Icone"></i>
+
+                            </div>
+
+                            <i class="bi bi-arrow-up-right"></i>
+
+                        </div>
+
+                        <h3>@item.Total</h3>
+
+                        <p>@item.Nom</p>
+
+                        <small class="d-block mt-2"
+                               style="color: #796D61;">
+
+                            Consulter les informations
+
+                        </small>
+
+                    </div>
+
+                </a>
+
+            </div>
+        }
+    }
+
+</div>
+
+
+<!-- GRAPHIQUES ET SUIVI -->
+
+<div class="row g-4">
+
+    <!-- GRAPHIQUE CIRCULAIRE -->
+
+    <div class="col-lg-6">
+
+        <section class="dashboard-panel h-100">
+
+            <h2>
+
+                <i class="bi bi-pie-chart me-2"></i>
+
+                État des projets
+
+            </h2>
+
+            @if (total > 0)
+            {
+                <div style="height: 260px;">
+
+                    <canvas id="projetsChart"
+                            role="img"
+                            aria-label="Répartition des projets par statut">
+                    </canvas>
+
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+
+                    <i class="bi bi-folder2-open"
+                       style="font-size: 50px; color: #CBB7D9;">
+                    </i>
+
+                    <p class="mt-3">
+
+                        Aucun projet disponible dans votre espace.
+
+                    </p>
+
+                    @if (estAdmin || estProductOwner)
+                    {
+                        <a asp-controller="Projets"
+                           asp-action="Create"
+                           class="btn btn-primary">
+
+                            Créer un projet
+
+                        </a>
+                    }
+                    else
+                    {
+                        <p class="text-muted">
+
+                            Vous devez être membre d'un projet
+                            pour consulter ses informations.
+
+                        </p>
+                    }
+
+                </div>
+            }
+
+            <!-- LÉGENDE -->
+
+            <div class="d-flex flex-wrap
+                justify-content-center gap-3 mt-3">
+
+                <span>
+
+                    <i class="bi bi-circle-fill"
+                       style="color: #A5B49A;">
+                    </i>
+
+                    Terminés : @termines
+
+                </span>
+
+                <span>
+
+                    <i class="bi bi-circle-fill"
+                       style="color: #CBB7D9;">
+                    </i>
+
+                    En cours : @enCours
+
+                </span>
+
+                <span>
+
+                    <i class="bi bi-circle-fill"
+                       style="color: #DFC18B;">
+                    </i>
+
+                    Autres : @autres
+
+                </span>
+
+            </div>
+
+        </section>
+
+    </div>
+
+
+    <!-- BARRES DE PROGRESSION -->
+
+    <div class="col-lg-6">
+
+        <section class="dashboard-panel h-100">
+
+            <h2>
+
+                <i class="bi bi-bar-chart me-2"></i>
+
+                Suivi des projets
+
+            </h2>
+
+            @foreach (var item in suiviProjets)
+            {
+                <div class="mb-4">
+
+                    <div class="d-flex
+                        justify-content-between mb-2">
+
+                        <strong>@item.Nom</strong>
+
+                        <span>@item.Pourcentage %</span>
+
+                    </div>
+
+                    <div class="progress">
+
+                        <div class="progress-bar"
+                             role="progressbar"
+                             aria-label="@item.Nom"
+                             aria-valuenow="@item.Pourcentage"
+                             aria-valuemin="0"
+                             aria-valuemax="100"
+                             style="width: @(item.Pourcentage)%;
+                            background: @item.Couleur;">
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+
+            <!-- RÉSUMÉ -->
+
+            <div class="pastel-green rounded-4 p-3 mt-4">
+
+                <div class="d-flex align-items-center gap-3">
+
+                    <i class="bi bi-trophy"
+                       style="font-size: 35px; color: #627B55;">
+                    </i>
+
+                    <div>
+
+                        <strong>
+
+                            @termines projet(s) terminé(s)
+
+                        </strong>
+
+                        <p class="mb-0 mt-1">
+
+                            Chaque étape vous rapproche
+                            de votre objectif.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</div>
+
+
+<!-- ACTIONS RAPIDES SELON LE RÔLE -->
+
+<section class="dashboard-panel mt-4">
+
+    <h2>
+
+        <i class="bi bi-lightning-charge me-2"></i>
+
+        Actions rapides
+
+    </h2>
+
+    <div class="d-flex flex-wrap gap-3">
+
+        <!-- ADMIN ET PRODUCT OWNER -->
+        @if (estAdmin || estProductOwner)
+        {
+            <a asp-controller="Projets"
+               asp-action="Create"
+               class="btn btn-primary">
+
+                <i class="bi bi-plus-circle me-2"></i>
+
+                Nouveau projet
+
+            </a>
+
+            <a asp-controller="Epics"
+               asp-action="Create"
+               class="btn btn-warning">
+
+                <i class="bi bi-layers me-2"></i>
+
+                Nouvel Epic
+
+            </a>
+
+            <a asp-controller="Features"
+               asp-action="Create"
+               class="btn btn-success">
+
+                <i class="bi bi-puzzle me-2"></i>
+
+                Nouvelle Feature
+
+            </a>
+
+            <a asp-controller="UserStories"
+               asp-action="Create"
+               class="btn btn-primary">
+
+                <i class="bi bi-book me-2"></i>
+
+                Nouvelle User Story
+
+            </a>
+        }
+
+
+        <!-- ADMIN UNIQUEMENT -->
+        @if (estAdmin)
+        {
+            <a asp-controller="Utilisateurs"
+               asp-action="Create"
+               class="btn btn-success">
+
+                <i class="bi bi-person-plus me-2"></i>
+
+                Nouvel utilisateur
+
+            </a>
+        }
+
+
+        <!-- ADMIN ET SCRUM MASTER -->
+        @if (estAdmin || estScrumMaster)
+        {
+            <a asp-controller="Sprints"
+               asp-action="Create"
+               class="btn btn-warning">
+
+                <i class="bi bi-calendar-plus me-2"></i>
+
+                Nouveau Sprint
+
+            </a>
+
+            <a asp-controller="MembreProjets"
+               asp-action="Create"
+               class="btn btn-success">
+
+                <i class="bi bi-person-plus me-2"></i>
+
+                Ajouter un membre
+
+            </a>
+        }
+
+
+        <!-- GESTION DES TÂCHES -->
+        @if (estAdmin || estScrumMaster || estDeveloppeur)
+        {
+            <a asp-controller="WorkItems"
+               asp-action="Create"
+               class="btn btn-info">
+
+                <i class="bi bi-plus-square me-2"></i>
+
+                Nouvelle tâche
+
+            </a>
+        }
+
+
+        <!-- TOUS LES RÔLES -->
+
+        <a asp-controller="Commentaires"
+           asp-action="Index"
+           class="btn btn-secondary">
+
+            <i class="bi bi-chat-left-text me-2"></i>
+
+            Commentaires
+
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- DÉCORATION -->
+
+<div class="text-center py-4">
+
+    <i class="bi bi-flower1"
+       style="font-size: 32px; color: #A5B49A;">
+    </i>
+
+    <p style="font-family: 'Caveat', cursive;
+        font-size: 26px;
+        color: #8A7C70;">
+
+        Les grandes réussites commencent
+        par de petites actions.
+
+    </p>
+
+</div>
+
+
+<!-- GRAPHIQUE CHART.JS -->
+@section Scripts {
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+    <script>
+
+        const graphique =
+            document.getElementById("projetsChart");
+
+        if (graphique && typeof Chart !== "undefined") {
+
+            new Chart(graphique, {
+
+                type: "doughnut",
+
+                data: {
+
+                    labels: [
+                        "Terminés",
+                        "En cours",
+                        "Autres"
+                    ],
+
+                    datasets: [{
+
+                        data: [
+                                    @termines,
+                                    @enCours,
+                            @autres
+                        ],
+
+                        backgroundColor: [
+                            "#A5B49A",
+                            "#CBB7D9",
+                            "#DFC18B"
+                        ],
+
+                        borderColor: "#FFFCF8",
+
+                        borderWidth: 4,
+
+                        hoverOffset: 8
+
+                    }]
+
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    cutout: "70%",
+
+                    plugins: {
+
+                        legend: {
+                            display: false
+                        }
+
+                    }
+
+                }
+
+            });
+
+        }
+
+    </script>
+
+}

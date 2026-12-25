@@ -1,0 +1,594 @@
+﻿@model GestionProjet.Models.StatistiquesViewModel
+
+@{
+    ViewData["Title"] = "Statistiques";
+
+    int maxMembres = Model.MembresParProjet.Values
+        .DefaultIfEmpty(0).Max();
+
+    int maxProjets = Model.ProjetsParAnnee.Values
+        .DefaultIfEmpty(0).Max();
+}
+
+
+<!-- BANNIÈRE -->
+
+<div class="welcome-banner mb-4">
+
+    <div class="welcome-text">
+
+        <h1>Statistiques des projets</h1>
+
+        <p>
+            Analysez les performances, les membres
+            et l'avancement de vos projets.
+        </p>
+
+        <span class="badge pastel-lavender"
+              style="color: #493B32;">
+            Analyse LINQ
+        </span>
+
+    </div>
+
+    <img src="~/images/admin.png"
+         class="welcome-image"
+         alt="Statistiques" />
+
+</div>
+
+
+<!-- CARTES STATISTIQUES -->
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-6 col-xl-3">
+
+        <div class="stat-card pastel-lavender">
+
+            <div class="stat-icon">
+
+                <i class="bi bi-people"></i>
+
+            </div>
+
+            <h2>@Model.TotalMembres</h2>
+
+            <p>Total des membres</p>
+
+        </div>
+
+    </div>
+
+
+    <div class="col-md-6 col-xl-3">
+
+        <div class="stat-card pastel-yellow">
+
+            <div class="stat-icon">
+
+                <i class="bi bi-calendar-x"></i>
+
+            </div>
+
+            <h2>@Model.TachesSansEcheance.Count</h2>
+
+            <p>Tâches sans échéance</p>
+
+        </div>
+
+    </div>
+
+
+    <div class="col-md-6 col-xl-3">
+
+        <div class="stat-card pastel-pink">
+
+            <div class="stat-icon">
+
+                <i class="bi bi-clock-history"></i>
+
+            </div>
+
+            <h2>@Model.TachesEnRetard.Count</h2>
+
+            <p>Tâches en retard</p>
+
+        </div>
+
+    </div>
+
+
+    <div class="col-md-6 col-xl-3">
+
+        <div class="stat-card pastel-green">
+
+            <div class="stat-icon">
+
+                <i class="bi bi-folder"></i>
+
+            </div>
+
+            <h2>@Model.ProjetsSansMembres.Count</h2>
+
+            <p>Projets sans membres</p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- MEMBRES PAR PROJET -->
+
+<section class="dashboard-panel mb-4">
+
+    <h2 class="mb-4">
+
+        <i class="bi bi-bar-chart me-2"></i>
+
+        Nombre de membres par projet
+
+    </h2>
+
+    <div class="table-responsive">
+
+        <table class="table align-middle">
+
+            <thead>
+
+                <tr>
+
+                    <th>Projet</th>
+
+                    <th>Nombre de membres</th>
+
+                    <th>Répartition relative</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                @foreach (var projet in Model.NomsProjets)
+                {
+                    int nombre = Model.MembresParProjet
+                        .TryGetValue(projet.Key, out int n)
+                        ? n : 0;
+
+                    int pourcentage = maxMembres > 0
+                        ? (int)(nombre * 100.0 / maxMembres)
+                        : 0;
+
+                    <tr>
+
+                        <td>@projet.Value</td>
+
+                        <td>@nombre</td>
+
+                        <td style="width: 45%;">
+
+                            <div class="progress"
+                                 style="height: 15px;">
+
+                                <div class="progress-bar"
+                                     style="width: @(pourcentage)%;
+                                    background: #A5B49A;">
+                                </div>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+                }
+
+                @if (!Model.NomsProjets.Any())
+                {
+                    <tr>
+
+                        <td colspan="3"
+                            class="text-center">
+
+                            Aucun projet disponible.
+
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+
+<!-- PROJETS REMARQUABLES -->
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-6">
+
+        <section class="dashboard-panel h-100">
+
+            <h2>
+
+                <i class="bi bi-stars me-2"></i>
+
+                Projet le plus récent
+
+            </h2>
+
+            <div class="pastel-lavender p-4 rounded mt-3">
+
+                <h4>
+                    @(Model.ProjetPlusRecent ?? "Aucun projet")
+                </h4>
+
+                <p class="mb-0">
+
+                    Selon la date de début.
+
+                </p>
+
+            </div>
+
+        </section>
+
+    </div>
+
+
+    <div class="col-md-6">
+
+        <section class="dashboard-panel h-100">
+
+            <h2>
+
+                <i class="bi bi-trophy me-2"></i>
+
+                Projet avec le plus de membres
+
+            </h2>
+
+            <div class="pastel-green p-4 rounded mt-3">
+
+                <h4>
+                    @(Model.ProjetPlusDeMembres ?? "Aucun projet")
+                </h4>
+
+                <p class="mb-0">
+
+                    Projet ayant le plus grand nombre
+                    de membres.
+
+                </p>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</div>
+
+
+<!-- TÂCHES -->
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-6">
+
+        <section class="dashboard-panel h-100">
+
+            <h2>
+
+                <i class="bi bi-calendar-x me-2"></i>
+
+                Tâches sans échéance
+
+            </h2>
+
+            <ul class="list-group list-group-flush mt-3">
+
+                @foreach (var tache in Model.TachesSansEcheance)
+                {
+                    <li class="list-group-item">
+
+                        <i class="bi bi-calendar me-2"></i>
+
+                        @tache
+
+                    </li>
+                }
+
+            </ul>
+
+            @if (!Model.TachesSansEcheance.Any())
+            {
+                <p class="text-muted mt-3">
+
+                    Aucune tâche sans échéance.
+
+                </p>
+            }
+
+        </section>
+
+    </div>
+
+
+    <div class="col-md-6">
+
+        <section class="dashboard-panel h-100">
+
+            <h2>
+
+                <i class="bi bi-exclamation-circle me-2"></i>
+
+                Tâches en retard
+
+            </h2>
+
+            <ul class="list-group list-group-flush mt-3">
+
+                @foreach (var tache in Model.TachesEnRetard)
+                {
+                    <li class="list-group-item">
+
+                        <i class="bi bi-clock me-2 text-danger"></i>
+
+                        @tache
+
+                    </li>
+                }
+
+            </ul>
+
+            @if (!Model.TachesEnRetard.Any())
+            {
+                <p class="text-muted mt-3">
+
+                    Aucune tâche en retard.
+
+                </p>
+            }
+
+        </section>
+
+    </div>
+
+</div>
+
+
+<!-- PROJETS SANS MEMBRES ET BUGS -->
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-6">
+
+        <section class="dashboard-panel h-100">
+
+            <h2>
+
+                <i class="bi bi-person-x me-2"></i>
+
+                Projets sans membres
+
+            </h2>
+
+            <ul class="list-group list-group-flush mt-3">
+
+                @foreach (var projet in Model.ProjetsSansMembres)
+                {
+                    <li class="list-group-item">
+
+                        <i class="bi bi-folder me-2"></i>
+
+                        @projet
+
+                    </li>
+                }
+
+            </ul>
+
+            @if (!Model.ProjetsSansMembres.Any())
+            {
+                <p class="text-muted mt-3">
+
+                    Aucun projet sans membres.
+
+                </p>
+            }
+
+        </section>
+
+    </div>
+
+
+    <div class="col-md-6">
+
+        <section class="dashboard-panel h-100">
+
+            <h2>
+
+                <i class="bi bi-bug me-2"></i>
+
+                Présence de bugs
+
+            </h2>
+
+            @if (Model.ExisteBug)
+            {
+                <div class="pastel-pink p-4 rounded mt-3">
+
+                    <i class="bi bi-exclamation-triangle"></i>
+
+                    Des tâches de type Bug existent.
+
+                </div>
+            }
+            else
+            {
+                <div class="pastel-green p-4 rounded mt-3">
+
+                    <i class="bi bi-check-circle"></i>
+
+                    Aucun bug enregistré.
+
+                </div>
+            }
+
+        </section>
+
+    </div>
+
+</div>
+
+
+<!-- INITIALES DES UTILISATEURS -->
+
+<section class="dashboard-panel mb-4">
+
+    <h2 class="mb-3">
+
+        <i class="bi bi-person-circle me-2"></i>
+
+        Initiales des utilisateurs
+
+    </h2>
+
+    <div class="d-flex flex-wrap gap-3">
+
+        @foreach (var initiales in Model.InitialesUtilisateurs)
+        {
+            <div class="initiale-utilisateur">
+
+                @initiales.ToUpper()
+
+            </div>
+        }
+
+    </div>
+
+    @if (!Model.InitialesUtilisateurs.Any())
+    {
+        <p class="text-muted">
+
+            Aucun utilisateur disponible.
+
+        </p>
+    }
+
+</section>
+
+
+<!-- PROJETS PAR ANNÉE -->
+
+<section class="dashboard-panel mb-4">
+
+    <h2 class="mb-4">
+
+        <i class="bi bi-calendar3 me-2"></i>
+
+        Nombre de projets par année
+
+    </h2>
+
+    @foreach (var annee in Model.ProjetsParAnnee.OrderBy(a => a.Key))
+    {
+        int pourcentage = maxProjets > 0
+            ? (int)(annee.Value * 100.0 / maxProjets)
+            : 0;
+
+        <div class="mb-4">
+
+            <div class="d-flex justify-content-between mb-2">
+
+                <strong>@annee.Key</strong>
+
+                <span>@annee.Value projet(s)</span>
+
+            </div>
+
+            <div class="progress" style="height: 25px;">
+
+                <div class="progress-bar"
+                     style="width: @(pourcentage)%;
+                    background: #CBB7D9;
+                    color: #493B32;">
+
+                    @annee.Value
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+    @if (!Model.ProjetsParAnnee.Any())
+    {
+        <p class="text-muted">
+
+            Aucune donnée disponible.
+
+        </p>
+    }
+
+</section>
+
+
+<!-- DÉCORATION -->
+
+<div class="text-center mt-4 mb-4">
+
+    <i class="bi bi-flower1"
+       style="font-size: 35px; color: #A5B49A;">
+    </i>
+
+    <p style="font-family: 'Caveat', cursive;
+        font-size: 27px;
+        color: #8A7C70;">
+
+        Mesurer pour mieux progresser.
+
+    </p>
+
+</div>
+
+
+<style>
+
+    .initiale-utilisateur {
+        width: 55px;
+        height: 55px;
+        border-radius: 50%;
+        background: #EEE5F3;
+        border: 1px solid #CBB7D9;
+        color: #493B32;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+    }
+
+    .list-group-item {
+        background: transparent;
+        color: #493B32;
+        border-color: #DDD0C0;
+    }
+
+    .progress {
+        background: #F0E5D7;
+        border-radius: 15px;
+    }
+
+    .progress-bar {
+        border-radius: 15px;
+    }
+</style>
